@@ -41,7 +41,14 @@ def database():
     connection.execute("CREATE TABLE IF NOT EXISTS runs (id TEXT PRIMARY KEY, data TEXT NOT NULL)")
     connection.execute("CREATE TABLE IF NOT EXISTS project_context (repo TEXT PRIMARY KEY, data TEXT NOT NULL)")
     connection.execute("CREATE TABLE IF NOT EXISTS tasks (id TEXT PRIMARY KEY, repo TEXT NOT NULL, data TEXT NOT NULL)")
+    connection.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
     return connection
+
+
+def get_settings():
+    with closing(database()) as db:
+        row = db.execute("SELECT value FROM settings WHERE key = 'auto_push'").fetchone()
+    return {"auto_push": bool(row and row[0] == "true")}
 
 
 def project_data(repo):
@@ -190,6 +197,8 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         root = self.server.project_root
         try:
+            if url.path == "/settings":
+                return self.respond(get_settings())
             if url.path == "/project-data":
                 relative = parse_qs(url.query).get("repo", [""])[0]
                 repo = projects.local_project(root, {"path": relative}, git)["path"]
@@ -222,6 +231,16 @@ class Handler(BaseHTTPRequestHandler):
         # Browser requests from another origin cannot launch the local demo.
         if self.headers.get("Host") != self.server.expected_host or self.headers.get("Origin") != "http://" + self.server.expected_host:
             return self.respond({"error": "Usa la dirección local del servidor."}, 403)
+        if self.path == "/settings":
+            try:
+                value = self.body().get("auto_push")
+                if type(value) is not bool:
+                    raise ValueError("El ajuste de push automático debe ser verdadero o falso.")
+                with closing(database()) as db, db:
+                    db.execute("INSERT OR REPLACE INTO settings VALUES (?, ?)", ("auto_push", json.dumps(value)))
+                return self.respond({"auto_push": value})
+            except (ValueError, TypeError) as error:
+                return self.respond({"error": str(error)}, 400)
         if self.path == "/github/login":
             with self.server.decision_lock:
                 state = self.server.github_login
@@ -328,6 +347,7 @@ class Handler(BaseHTTPRequestHandler):
                         run["published"] = projects.push(run, git, command, self.body())
                     except (TypeError, AttributeError, ValueError, OSError, RuntimeError, subprocess.TimeoutExpired) as error:
                         return self.respond({"error": str(error)}, 400)
+                    run.pop("push_error", None)
                     run["events"].append({"stage": "GitHub", "detail": "Rama publicada."})
                     save(run)
                 return self.respond(run)
@@ -347,7 +367,22 @@ class Handler(BaseHTTPRequestHandler):
                 run["status"] = "rejected"
             run["events"].append({"stage": "Aprobación", "detail": "Commit local creado." if run["status"] == "approved" else "Cambio rechazado."})
             save(run)
+            if run["status"] == "approved" and run.get("repo") and get_settings()["auto_push"]:
+                self.auto_push(run)
             self.respond(run)
+
+    def auto_push(self, run):
+        try:
+            repo = projects.metadata(run["repo"], git)
+            if not repo["github"]:
+                run["events"].append({"stage": "GitHub", "detail": "Push automático omitido. El proyecto no tiene remoto de GitHub."})
+            else:
+                run["published"] = projects.push(run, git, command, {})
+                run["events"].append({"stage": "GitHub", "detail": "Rama publicada automáticamente."})
+        except (ValueError, OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+            run["push_error"] = str(error)
+            run["events"].append({"stage": "GitHub", "detail": "Falló el push automático. El commit local sigue aprobado."})
+        save(run)
 
     def body(self):
         size = int(self.headers.get("Content-Length", "0"))

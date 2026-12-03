@@ -15,6 +15,10 @@ body{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}.si
 .project-bar{margin-bottom:22px;border-bottom:1px solid var(--border)}.project-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.project-tabs{display:flex;overflow-x:auto;gap:5px;padding-bottom:4px}.project-tabs button{white-space:nowrap;border-radius:9px 9px 2px 2px}.project-tabs button[aria-selected=true]{background:var(--accent);color:#13271d}.repo-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}.repo-meta div{min-width:0;padding:10px;background:#141820;border-radius:8px}.repo-meta dt{color:var(--muted);font-size:13px}.repo-meta dd{margin:5px 0 0;overflow-wrap:anywhere}.issues-toolbar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.issues-toolbar select{width:auto}.issue-actions{justify-content:flex-end;margin:0}.issue-status{color:var(--accent);font-size:12px}.task-row{align-items:flex-start}.task-row>div:first-child{min-width:0;overflow-wrap:anywhere}
 
 .project-bar:has(.project-tabs[hidden]){display:none}.task-row{margin:10px 0;border:1px solid var(--border);border-radius:10px;padding:13px}.issue-active{border-color:#55f8aa;box-shadow:0 0 10px #51f7a333,inset 0 0 8px #51f7a31c}.run-card{display:flex!important;align-items:center;justify-content:space-between;gap:9px}.run-indicator{width:9px;height:9px;flex:0 0 9px;border-radius:50%}.run-indicator.approved{background:#55f8aa}.run-indicator.rejected{background:#ff6b78}.run-indicator.review{background:#ffad55}
+
+.sidebar{display:flex;flex-direction:column}.sidebar #settings-menu{margin-top:auto;text-align:left}.sidebar #settings-menu[aria-selected=true]{border-color:var(--accent)}.project-bar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.tab-strip{min-width:0;display:flex;align-items:flex-start;gap:6px}.project-tabs:empty{display:none}.project-tab{display:flex;align-items:center;gap:2px;white-space:nowrap}.project-tab .tab-close{padding:6px 8px;border-color:transparent;color:var(--muted)}#add-project-tab,#theme-toggle{min-width:40px;font-size:18px;padding:5px 9px}.settings-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.settings-nav [aria-current=true]{border-color:var(--accent)}.checkbox-row{display:flex;align-items:center;gap:10px;color:var(--ink)}.checkbox-row input{width:auto;accent-color:#39b879}
+:root[data-theme=light]{color-scheme:light;--bg:#f3f6f8;--panel:#fff;--border:#cbd5e0;--ink:#172334;--muted:#4c5e70;--accent:#177452}[data-theme=light] .sidebar,[data-theme=light] .repo-meta div{background:#e8eef2}[data-theme=light] input,[data-theme=light] select,[data-theme=light] textarea,[data-theme=light] pre{background:#f3f6f8;color:var(--ink)}[data-theme=light] .sidebar .navigation button[aria-selected=true]{background:#d7eee4;color:#12573e;border-color:#a2cbbc}[data-theme=light] button.primary,[data-theme=light] .project-tabs button[aria-selected=true]{color:white}[data-theme=light] #message{color:#9b2c2c}[data-theme=light] .issue-active{border-color:#00a356;box-shadow:0 0 8px #00a35645}
+@media(max-width:680px){.sidebar #settings-menu{align-self:flex-start}}
 </style>
 <aside class="sidebar">
 <header>AI FACTORY</header>
@@ -22,28 +26,25 @@ body{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}.si
     <button type="button" data-page="projects" aria-selected="true">Proyectos</button>
     <button type="button" data-page="tasks" aria-selected="false">Tareas</button>
     <button type="button" data-page="runs" aria-selected="false">Ejecuciones</button>
-    <button type="button" data-page="admin" aria-selected="false">Modelos</button>
-    <button type="button" data-page="roles" aria-selected="false">Roles</button>
-    <button type="button" data-page="github" aria-selected="false">GitHub</button>
   </nav>
+  <button type="button" id="settings-menu" data-page="settings" aria-selected="false">Ajustes</button>
 </aside>
 <main>
   <div class="project-bar">
-    <div id="project-tabs" class="project-tabs" hidden aria-label="Proyectos abiertos"></div>
+    <div class="tab-strip">
+      <div id="project-tabs" class="project-tabs" aria-label="Proyectos abiertos"></div>
+      <button id="add-project-tab" type="button" aria-label="Añadir pestaña de proyecto" title="Añadir proyecto">+</button>
+    </div>
+    <button id="theme-toggle" type="button" aria-label="Activar tema claro" title="Activar tema claro">☀</button>
   </div>
   <p id="message" role="alert"></p>
-  <section id="projects-pane" class="panel workspace">
+  <section id="hub-pane" class="panel workspace">
     <h2 class="pane-title">Proyectos</h2>
     <div class="project-actions">
       <button id="open-project" type="button">Abrir proyecto local</button>
       <button id="new-project" type="button">Nuevo proyecto</button>
-      <button type="button" data-open="github">Importar de GitHub</button>
-      <button id="close-project" type="button" disabled>Cerrar proyecto</button>
+      <button type="button" id="import-project">Importar de GitHub</button>
     </div>
-    <p id="active-project" class="project-label">Selecciona un proyecto para empezar.</p>
-    <dl id="repo-meta" class="repo-meta" hidden></dl>
-    <button id="check-release" type="button" hidden>Consultar último release</button>
-    <p id="release-status" role="status"></p>
     <div id="picker" class="panel picker" hidden>
       <h3 id="picker-title">Abrir proyecto</h3>
       <p id="folder-name"></p>
@@ -52,6 +53,14 @@ body{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}.si
       <label id="project-name-label" hidden>Nombre del proyecto<input id="project-name" placeholder="invoice-demo"></label>
       <div class="actions"><button id="select-folder" type="button" class="primary">Seleccionar</button><button id="close-picker" type="button">Cancelar</button></div>
     </div>
+    <p><button id="launch" type="button" class="quiet">Ejecutar demo de Invoice</button></p>
+  </section>
+  <section id="projects-pane" class="panel workspace" hidden>
+    <h2 class="pane-title">Proyectos</h2>
+    <p id="active-project" class="project-label">Selecciona un proyecto para empezar.</p>
+    <dl id="repo-meta" class="repo-meta" hidden></dl>
+    <button id="check-release" type="button" hidden>Consultar último release</button>
+    <p id="release-status" role="status"></p>
     <form id="project" hidden>
       <h3>Ficha del proyecto</h3>
       <div class="fields">
@@ -64,7 +73,6 @@ body{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}.si
       <div class="actions"><button class="primary">Guardar ficha</button><button type="button" data-open="tasks">Ver tareas</button></div>
       <p id="context-status" role="status"></p>
     </form>
-    <p><button id="launch" type="button" class="quiet">Ejecutar demo de Invoice</button></p>
   </section>
   <section id="tasks-pane" class="panel workspace" hidden>
     <h2 class="pane-title">Issues</h2>
@@ -85,16 +93,27 @@ body{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}.si
     </form>
     <div id="task-list"></div>
   </section>
+  <nav id="settings-nav" class="settings-nav" aria-label="Ajustes generales" hidden>
+    <button type="button" data-open="settings">General</button>
+    <button type="button" data-open="admin">Modelos</button>
+    <button type="button" data-open="roles">Roles</button>
+    <button type="button" data-open="github">GitHub</button>
+  </nav>
+  <section id="settings-pane" class="panel workspace" hidden>
+    <h2 class="pane-title">Ajustes</h2>
+    <label class="checkbox-row"><input id="auto-push" type="checkbox" disabled> Hacer push automáticamente después de aprobar un commit</label>
+    <p class="hint">Se aplica a todos los proyectos con remoto de GitHub. Usa GitHub CLI y publica únicamente la rama de trabajo. Si falla, el commit local queda disponible para publicar manualmente.</p>
+    <p id="settings-status" role="status"></p>
+  </section>
   <section id="admin-pane" class="panel workspace" hidden>
     <h2 class="pane-title">Modelos</h2>
-    <h3>Modelos</h3>
     <p class="hint">Endpoints compatibles con Chat Completions. Los perfiles se guardan en el navegador. Los tokens solo se usan durante la sesión de la pestaña.</p>
     <div id="profiles"></div>
     <button id="add" type="button">Añadir modelo</button>
   </section>
   <section id="roles-pane" class="panel workspace" hidden>
     <h2 class="pane-title">Asignación por rol</h2>
-    <p>Elige los modelos del proyecto activo. En los revisores opcionales, selecciona Desactivado para omitirlos.</p>
+    <p>Esta asignación se usa en todos los proyectos. En los revisores opcionales, selecciona Desactivado para omitirlos.</p>
     <div id="roles" class="fields"></div>
   </section>
   <section id="github-pane" class="panel workspace" hidden>
@@ -195,6 +214,7 @@ function render(runs, force = false) {
     section.open = expanded.has(name);
     element('pre', run[key], section);
   }
+  if (run.push_error) element('p', 'Push automático: ' + run.push_error, detail);
   if (run.published) {
     const link = element('a', 'Ver rama en GitHub', detail);
     link.href = run.published;
@@ -325,14 +345,12 @@ function values(fields) {
 }
 const settingsKey = 'ai-factory-model-profiles-v1';
 let activeProject;
-let projectRoles = {};
 function saveSettings() {
   const saved = [...profiles].map(([id, fields]) => ({
     id, name: fields.name.value, url: fields.url.value, model: fields.model.value
   }));
   const roles = Object.fromEntries(Object.entries(selectors).map(([role, node]) => [role, node.value]));
-  if (activeProject) projectRoles[activeProject.path] = roles;
-  try { localStorage.setItem(settingsKey, JSON.stringify({profiles:saved, roles, projectRoles})); }
+  try { localStorage.setItem(settingsKey, JSON.stringify({profiles:saved, roles})); }
   catch { /* The workflow also works with browser storage disabled. */ }
 }
 byId('add').onclick = () => { addProfile(); saveSettings(); };
@@ -411,7 +429,6 @@ byId('new-task-form').onsubmit = event => {
 };
 try {
   const saved = JSON.parse(localStorage.getItem(settingsKey) || 'null');
-  projectRoles = saved?.projectRoles || {};
   for (const item of saved?.profiles || []) addProfile(item);
   for (const [role, id] of Object.entries(saved?.roles || {})) {
     if (selectors[role] && profiles.has(id)) selectors[role].value = id;
@@ -421,30 +438,59 @@ if (!profiles.size) addProfile();
 let currentFolder, pickerMode, importRepo;
 let githubRepos = [], loginTimer;
 const tabs = new Map();
-let currentPage = 'projects', activation = 0;
+let currentPage = 'hub', activation = 0;
+const settingsPages = ['settings','admin','roles','github'];
+const projectPages = ['projects','tasks','runs'];
+let importing = false;
 function showPage(page) {
+  if (!activeProject && page === 'projects') page = 'hub';
   currentPage = page;
-  for (const name of ['projects','tasks','runs','admin','roles','github']) byId(name + '-pane').hidden = name !== page;
-  document.querySelectorAll('[data-page]').forEach(button => button.setAttribute('aria-selected', button.dataset.page === page));
+  for (const name of ['hub', ...projectPages, ...settingsPages]) byId(name + '-pane').hidden = name !== page;
+  byId('settings-nav').hidden = !settingsPages.includes(page) || importing;
+  document.querySelectorAll('[data-page]').forEach(button => {
+    const active = button.id === 'settings-menu' ? settingsPages.includes(page) && !importing
+      : button.dataset.page === page || (button.dataset.page === 'projects' && page === 'hub');
+    button.setAttribute('aria-selected', active);
+  });
+  byId('settings-nav').querySelectorAll('[data-open]').forEach(button =>
+    button.setAttribute('aria-current', button.dataset.open === page));
+  renderTabs();
 }
 for (const button of document.querySelectorAll('[data-page],[data-open]')) {
-  button.onclick = () => { byId('message').textContent = ''; showPage(button.dataset.page || button.dataset.open); };
+  button.onclick = () => {
+    byId('message').textContent = '';
+    importing = false;
+    const page = button.dataset.page || button.dataset.open;
+    if (!projectPages.includes(page)) rememberTab();
+    showPage(page);
+    if (page === 'settings') handle(loadSettings);
+  };
 }
 function rememberTab() {
-  if (activeProject) Object.assign(tabs.get(activeProject.path), {page:currentPage, selected, filter:byId('issue-filter').value});
+  if (activeProject && projectPages.includes(currentPage)) {
+    Object.assign(activeProject, {page:currentPage, selected, filter:byId('issue-filter').value});
+  }
 }
 function renderTabs() {
   const bar = byId('project-tabs');
   bar.replaceChildren();
-  bar.hidden = tabs.size === 0;
   for (const tab of tabs.values()) {
-    const button = element('button', tab.name, bar);
+    const group = element('div', '', bar, 'project-tab');
+    const button = element('button', tab.name, group);
     button.title = tab.path;
-    button.setAttribute('aria-selected', tab.path === activeProject?.path);
+    button.setAttribute('aria-selected', tab.path === activeProject?.path && projectPages.includes(currentPage));
     button.onclick = () => handle(() => activate(tab));
+    const close = element('button', '×', group, 'tab-close');
+    close.setAttribute('aria-label', 'Cerrar proyecto ' + tab.name);
+    close.onclick = () => handle(() => closeTab(tab));
   }
-  byId('close-project').disabled = !activeProject;
 }
+byId('add-project-tab').onclick = () => {
+  rememberTab();
+  importing = false;
+  byId('picker').hidden = true;
+  showPage('hub');
+};
 function resetRuns() {
   currentRuns = [];
   issueSignature = undefined;
@@ -470,6 +516,7 @@ async function activate(project) {
   const data = await request('/project-data?repo=' + encodeURIComponent(project.path));
   if (generation !== activation) return;
   rememberTab();
+  importing = false;
   const tab = tabs.get(project.path) || {...project, page:'projects', filter:'open'};
   tabs.set(tab.path, tab);
   activeProject = tab;
@@ -499,12 +546,6 @@ async function activate(project) {
   byId('new-task-form').reset();
   byId('new-task-form').hidden = true;
   taskList = data.tasks;
-  const assigned = projectRoles[tab.path];
-  if (assigned) {
-    for (const [role, node] of Object.entries(selectors)) node.value = profiles.has(assigned[role]) ? assigned[role] : '';
-  } else {
-    for (const [role,node] of Object.entries(selectors)) node.value = required.includes(role) ? (profiles.keys().next().value || '') : '';
-  }
   byId('active-project').textContent = tab.name;
   byId('project').hidden = false;
   byId('picker').hidden = true;
@@ -513,16 +554,18 @@ async function activate(project) {
   showPage(tab.page);
   await refresh();
 }
-byId('close-project').onclick = () => handle(async () => {
-  if (!activeProject) return;
-  const path = activeProject.path;
+async function closeTab(tab) {
+  if (tab !== activeProject) {
+    tabs.delete(tab.path);
+    renderTabs();
+    return;
+  }
   deactivate();
-  tabs.delete(path);
-  renderTabs();
+  tabs.delete(tab.path);
   const next = [...tabs.values()].at(-1);
   if (next) await activate(next);
-  else showPage('projects');
-});
+  else showPage('hub');
+}
 byId('check-release').onclick = () => handle(async () => {
   const tab = activeProject;
   if (!tab) return;
@@ -548,7 +591,8 @@ async function handle(action) {
 function pick(mode, repository) {
   pickerMode = mode;
   importRepo = repository;
-  showPage('projects');
+  rememberTab();
+  showPage('hub');
   byId('picker').hidden = false;
   byId('project-name-label').hidden = mode !== 'new';
   byId('picker-title').textContent = {open:'Abrir repositorio local',new:'Crear proyecto Git',clone:'Destino para ' + repository}[mode];
@@ -611,6 +655,45 @@ byId('github-connect').onclick = () => handle(async () => {
 byId('github-refresh').onclick = () => handle(refreshGitHub);
 byId('github-search').oninput = renderGithub;
 
+byId('import-project').onclick = () => {
+  rememberTab();
+  importing = true;
+  showPage('github');
+  handle(refreshGitHub);
+};
+async function loadSettings() {
+  const data = await request('/settings');
+  byId('auto-push').checked = data.auto_push;
+  byId('auto-push').disabled = false;
+}
+byId('auto-push').onchange = async event => {
+  const checkbox = event.target;
+  const checked = checkbox.checked;
+  checkbox.disabled = true;
+  const feedback = byId('settings-status');
+  try {
+    await request('/settings', 'POST', {auto_push:checked});
+    feedback.textContent = 'Ajuste guardado.';
+  } catch (error) {
+    checkbox.checked = !checked;
+    feedback.textContent = error.message;
+  } finally { checkbox.disabled = false; }
+};
+const themeButton = byId('theme-toggle');
+function theme(mode) {
+  document.documentElement.dataset.theme = mode;
+  const dark = mode === 'dark';
+  themeButton.textContent = dark ? '☀' : '☾';
+  themeButton.title = dark ? 'Activar tema claro' : 'Activar tema oscuro';
+  themeButton.setAttribute('aria-label', themeButton.title);
+}
+try { theme(localStorage.getItem('ai-factory-theme') === 'light' ? 'light' : 'dark'); }
+catch { theme('dark'); }
+themeButton.onclick = () => {
+  const mode = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  theme(mode);
+  try { localStorage.setItem('ai-factory-theme', mode); } catch { /* Continue without persistence. */ }
+};
 byId('launch').onclick = () => { if (activeProject) deactivate(); mutate('/runs'); };
 refresh();
 setInterval(() => { if (!busy) refresh(); }, 1000);
