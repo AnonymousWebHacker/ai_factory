@@ -1,0 +1,10 @@
+.factory-demo/
+__pycache__/
+*.py[cod]
+*.zip
+.env
+.env.*
+!.env.example
+.agents/
+.aws/
+.codex/

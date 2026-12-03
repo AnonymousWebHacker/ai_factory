@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Factory · Invoice Demo</title>
+<style>
+:root{color-scheme:dark;--bg:#101319;--panel:#191e27;--border:#303949;--ink:#f1f4fa;--muted:#aab6c7;--accent:#b8f5d1}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui}header{border-bottom:1px solid var(--border);padding:18px max(24px,calc((100vw - 1080px)/2));color:var(--accent);font-weight:750;letter-spacing:.08em}main{max-width:1128px;margin:auto;padding:42px 24px}h1{font-size:clamp(36px,6vw,60px);letter-spacing:-.06em;margin:0}h2{font-size:18px;margin:0 0 14px}p{color:var(--muted);line-height:1.5}.intro{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}.layout{display:grid;grid-template-columns:250px 1fr;gap:18px}.panel,.stage{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}.stage{padding:14px}.stage small{display:block;color:var(--muted);margin-top:5px}.active{border-color:var(--accent)}button{font:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:1px solid var(--border);padding:9px 13px;background:var(--panel);color:var(--ink)}button.primary{background:var(--accent);color:#13271d;border-color:var(--accent)}button:disabled{opacity:.55;cursor:wait}#history button{display:block;width:100%;text-align:left;margin:8px 0}#history [aria-current=true]{border-color:var(--accent)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#11151c;border-radius:8px;padding:14px;color:#cbd8ea}details{border-top:1px solid var(--border);padding:12px 0}summary{cursor:pointer}.actions{display:flex;gap:8px;margin-top:12px}.activity{padding-left:18px;line-height:1.65}#message{color:#ffb4aa}@media(max-width:700px){.layout{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}main{padding-top:24px}}
+
+.config{margin-bottom:18px}.config h3{margin:20px 0 10px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}label{display:grid;gap:6px;color:var(--muted)}input,select,textarea{width:100%;background:#11151c;color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:10px;font:inherit}textarea{resize:vertical}.wide{grid-column:1/-1}.profile{margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:10px}.profile .actions{align-items:center;flex-wrap:wrap}.hint{font-size:13px}.config summary{font-weight:700;font-size:18px}.verified{color:var(--accent)}
+
+[hidden]{display:none!important}.navigation{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}.navigation button[aria-selected=true]{background:var(--accent);color:#13271d}.workspace{margin-bottom:18px}.workspace h3{margin:0 0 14px}.picker{margin:12px 0}.directories{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;max-height:240px;overflow:auto;margin:12px 0}.directories button{text-align:left;overflow-wrap:anywhere}.actions{flex-wrap:wrap}.project-label{color:var(--accent);overflow-wrap:anywhere}.github-list{display:grid;gap:8px;margin-top:12px;max-height:380px;overflow:auto}.github-list button{text-align:left}.quiet{font-weight:500}.github-login a,#detail a{color:var(--accent)}.push-form{margin-top:12px}.pane-title{margin:0 0 12px;font-size:23px}
+
+body{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;background:#141820;border-right:1px solid var(--border);padding:25px 16px}.sidebar header{padding:0 8px 24px;border:0}.sidebar .navigation{display:grid;gap:6px}.sidebar .navigation button{text-align:left;width:100%;background:transparent;border-color:transparent;color:var(--muted)}.sidebar .navigation button[aria-selected=true]{background:#25352f;color:var(--accent);border-color:#354a40}main{width:100%;min-width:0}.task-row{border-top:1px solid var(--border);padding:12px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}.task-row p{margin:5px 0}.workspace + .workspace{margin-top:18px}#project{margin-top:20px}#task-list{margin-top:16px}@media(max-width:680px){body{display:block}.sidebar{position:static;height:auto;padding:14px;border-right:0;border-bottom:1px solid var(--border)}.sidebar header{padding-bottom:12px}.sidebar .navigation{display:flex;margin:0}.sidebar .navigation button{width:auto}}
+
+.project-bar{margin-bottom:22px;border-bottom:1px solid var(--border)}.project-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.project-tabs{display:flex;overflow-x:auto;gap:5px;padding-bottom:4px}.project-tabs button{white-space:nowrap;border-radius:9px 9px 2px 2px}.project-tabs button[aria-selected=true]{background:var(--accent);color:#13271d}.repo-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}.repo-meta div{min-width:0;padding:10px;background:#141820;border-radius:8px}.repo-meta dt{color:var(--muted);font-size:13px}.repo-meta dd{margin:5px 0 0;overflow-wrap:anywhere}.issues-toolbar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.issues-toolbar select{width:auto}.issue-actions{justify-content:flex-end;margin:0}.issue-status{color:var(--accent);font-size:12px}.task-row{align-items:flex-start}.task-row>div:first-child{min-width:0;overflow-wrap:anywhere}
+
+.project-bar:has(.project-tabs[hidden]){display:none}.task-row{margin:10px 0;border:1px solid var(--border);border-radius:10px;padding:13px}.issue-active{border-color:#55f8aa;box-shadow:0 0 10px #51f7a333,inset 0 0 8px #51f7a31c}.run-card{display:flex!important;align-items:center;justify-content:space-between;gap:9px}.run-indicator{width:9px;height:9px;flex:0 0 9px;border-radius:50%}.run-indicator.approved{background:#55f8aa}.run-indicator.rejected{background:#ff6b78}.run-indicator.review{background:#ffad55}
+</style>
+<aside class="sidebar">
+<header>AI FACTORY</header>
+  <nav class="navigation" aria-label="Secciones de AI Factory">
+    <button type="button" data-page="projects" aria-selected="true">Proyectos</button>
+    <button type="button" data-page="tasks" aria-selected="false">Tareas</button>
+    <button type="button" data-page="runs" aria-selected="false">Ejecuciones</button>
+    <button type="button" data-page="admin" aria-selected="false">Modelos</button>
+    <button type="button" data-page="roles" aria-selected="false">Roles</button>
+    <button type="button" data-page="github" aria-selected="false">GitHub</button>
+  </nav>
+</aside>
+<main>
+  <div class="project-bar">
+    <div id="project-tabs" class="project-tabs" hidden aria-label="Proyectos abiertos"></div>
+  </div>
+  <p id="message" role="alert"></p>
+  <section id="projects-pane" class="panel workspace">
+    <h2 class="pane-title">Proyectos</h2>
+    <div class="project-actions">
+      <button id="open-project" type="button">Abrir proyecto local</button>
+      <button id="new-project" type="button">Nuevo proyecto</button>
+      <button type="button" data-open="github">Importar de GitHub</button>
+      <button id="close-project" type="button" disabled>Cerrar proyecto</button>
+    </div>
+    <p id="active-project" class="project-label">Selecciona un proyecto para empezar.</p>
+    <dl id="repo-meta" class="repo-meta" hidden></dl>
+    <button id="check-release" type="button" hidden>Consultar último release</button>
+    <p id="release-status" role="status"></p>
+    <div id="picker" class="panel picker" hidden>
+      <h3 id="picker-title">Abrir proyecto</h3>
+      <p id="folder-name"></p>
+      <button id="parent-folder" type="button">Subir carpeta</button>
+      <div class="directories" id="directories"></div>
+      <label id="project-name-label" hidden>Nombre del proyecto<input id="project-name" placeholder="invoice-demo"></label>
+      <div class="actions"><button id="select-folder" type="button" class="primary">Seleccionar</button><button id="close-picker" type="button">Cancelar</button></div>
+    </div>
+    <form id="project" hidden>
+      <h3>Ficha del proyecto</h3>
+      <div class="fields">
+        <label class="wide">De qué trata<textarea name="description" rows="3" maxlength="2000" placeholder="Qué problema resuelve y para quién"></textarea></label>
+        <label>Tecnologías<textarea name="stack" rows="3" maxlength="2000" placeholder="Framework, n8n, servicios…"></textarea></label>
+        <label>Base de datos<textarea name="database" rows="3" maxlength="2000" placeholder="Motor, versión y convenciones de datos"></textarea></label>
+        <label>Producto final esperado<textarea name="goal" rows="3" maxlength="2000" placeholder="Qué debería entregar el proyecto"></textarea></label>
+        <label class="wide">Comando de pruebas del proyecto (opcional)<input name="test" maxlength="2000" placeholder="python3 -m unittest"></label>
+      </div>
+      <div class="actions"><button class="primary">Guardar ficha</button><button type="button" data-open="tasks">Ver tareas</button></div>
+      <p id="context-status" role="status"></p>
+    </form>
+    <p><button id="launch" type="button" class="quiet">Ejecutar demo de Invoice</button></p>
+  </section>
+  <section id="tasks-pane" class="panel workspace" hidden>
+    <h2 class="pane-title">Issues</h2>
+    <p id="task-project">Abre un proyecto para gestionar sus tareas.</p>
+    <div class="issues-toolbar">
+      <select id="issue-filter" aria-label="Filtrar issues">
+        <option value="open">Abiertos</option>
+        <option value="closed">Cerrados</option><option value="all">Todos</option>
+      </select>
+      <button id="add-task" type="button" class="primary" disabled>Nuevo issue</button>
+    </div>
+    <form id="new-task-form" hidden>
+      <div class="fields">
+        <label class="wide">Título<input name="title" required maxlength="120" placeholder="Actualizar el webhook de Invoice"></label>
+        <label class="wide">Instrucciones<textarea name="instructions" required rows="4" maxlength="6000" placeholder="Qué hay que cambiar y cómo verificarlo"></textarea></label>
+      </div>
+      <div class="actions"><button class="primary">Crear issue</button><button id="cancel-task" type="button">Cancelar</button></div>
+    </form>
+    <div id="task-list"></div>
+  </section>
+  <section id="admin-pane" class="panel workspace" hidden>
+    <h2 class="pane-title">Modelos</h2>
+    <h3>Modelos</h3>
+    <p class="hint">Endpoints compatibles con Chat Completions. Los perfiles se guardan en el navegador. Los tokens solo se usan durante la sesión de la pestaña.</p>
+    <div id="profiles"></div>
+    <button id="add" type="button">Añadir modelo</button>
+  </section>
+  <section id="roles-pane" class="panel workspace" hidden>
+    <h2 class="pane-title">Asignación por rol</h2>
+    <p>Elige los modelos del proyecto activo. En los revisores opcionales, selecciona Desactivado para omitirlos.</p>
+    <div id="roles" class="fields"></div>
+  </section>
+  <section id="github-pane" class="panel workspace" hidden>
+    <h2 class="pane-title">GitHub</h2>
+    <p id="github-status" role="status">Comprueba la conexión para ver tus repositorios.</p>
+    <div class="actions"><button id="github-connect" type="button">Conectar GitHub</button><button id="github-refresh" type="button">Actualizar repositorios</button></div>
+    <p id="github-login" class="github-login" role="status"></p>
+    <label>Buscar repositorio<input id="github-search" type="search" placeholder="organización/repositorio"></label>
+    <div id="github-repos" class="github-list"></div>
+    <p class="hint">Al importar, elige la carpeta de destino. Puedes publicar la rama desde una ejecución aprobada usando GitHub CLI o un usuario y token personal.</p>
+  </section>
+  <div class="layout" id="runs-pane" hidden>
+    <aside class="panel"><h2>Ejecuciones</h2><div id="history"></div></aside>
+    <section aria-label="Ejecución"><div id="steps" class="steps"></div><div id="detail" class="panel"></div></section>
+  </div>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const stages = ['Spec Writer', 'Builder', 'Revisión', 'Aprobación'];
+const labels = {queued:'En cola',running:'En curso',review:'Pendiente de aprobación',approved:'Aprobado',rejected:'Rechazado',failed:'Falló',changes:'Cambios solicitados'};
+let selected, snapshot, busy = false;
+function element(tag, value, parent, css) {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  if (css) node.className = css;
+  parent.append(node);
+  return node;
+}
+async function request(path, method = 'GET', body) {
+  const init = {method};
+  if (body) {
+    init.headers = {'Content-Type': 'application/json'};
+    init.body = JSON.stringify(body);
+  }
+  const response = await fetch(path, init);
+  const data = await response.json();
+  if (!response.ok) throw Error(data.error);
+  return data;
+}
+function render(runs, force = false) {
+  const signature = JSON.stringify([activeProject?.path, runs, selected]);
+  if (!force && signature === snapshot) return;
+  snapshot = signature;
+  const expanded = new Set([...byId('detail').querySelectorAll('details[open]')].map(x => x.firstChild.textContent));
+  const run = runs.find(item => item.id === selected) || runs[0];
+  const history = byId('history');
+  history.replaceChildren();
+  if (!runs.length) element('p', 'Todavía no hay ejecuciones.', history);
+  for (const item of runs) {
+    const button = element('button', item.id.slice(0,8) + ' · ' + labels[item.status], history);
+    button.classList.add('run-card');
+    if (['approved','rejected','review'].includes(item.status)) {
+      const dot = element('span', '', button, 'run-indicator ' + item.status);
+      dot.setAttribute('aria-hidden', 'true');
+    }
+    button.setAttribute('aria-current', item.id === run?.id);
+    button.onclick = () => { selected = item.id; render(runs); };
+  }
+  const steps = byId('steps');
+  steps.replaceChildren();
+  stages.forEach((name, index) => {
+    const active = run?.stage === index;
+    const stage = element('div', '', steps, active ? 'stage active' : 'stage');
+    element('strong', name, stage);
+    element('small', index < (run?.stage ?? -1) ? 'Completado' : active ? labels[run.status] : 'Pendiente', stage);
+  });
+  const detail = byId('detail');
+  detail.replaceChildren();
+  element('h2', run ? labels[run.status] : 'Prueba el flujo', detail);
+  if (!run) { element('p', 'La demo usa reglas y verificaciones locales. Creará un repositorio de prueba y te mostrará el cambio antes de confirmarlo.', detail); return; }
+  if (run.task) element('p', run.task, detail);
+  if (run.repo) element('p', run.repo, detail);
+  if (run.models) element('p', Object.entries(run.models).map(([role, model]) => role + ' · ' + model).join(' / '), detail);
+  if (run.context?.length) element('p', 'Contexto: ' + run.context.join(', '), detail);
+  if (run.worktree) element('p', 'Worktree: ' + run.worktree, detail);
+  if (run.spec) {
+    const section = element('details', '', detail);
+    element('summary', 'Especificación', section);
+    section.open = expanded.has('Especificación');
+    element('pre', run.spec, section);
+  }
+  for (const review of run.reviews || []) {
+    const section = element('details', '', detail);
+    const name = review.role + ' · ' + (review.verdict === 'pass' ? 'Conforme' : 'Cambios solicitados');
+    element('summary', name, section);
+    section.open = expanded.has(name);
+    element('pre', review.summary, section);
+  }
+  if (run.error) element('pre', run.error, detail);
+  if (run.branch) element('p', 'Rama: ' + run.branch, detail);
+  if (run.commit) element('p', 'Commit: ' + run.commit.slice(0,12), detail);
+  const activity = element('ul', '', detail, 'activity');
+  for (const event of run.events) element('li', event.stage + ' · ' + event.detail, activity);
+  for (const [name, key] of [['Diff','diff'],['Prueba inicial (falló)','red'],['Prueba final (pasó)','green'],['Pruebas del proyecto · salida ' + run.test_exit,'test_evidence']]) {
+    if (!run[key]) continue;
+    const section = element('details', '', detail);
+    element('summary', name, section);
+    section.open = expanded.has(name);
+    element('pre', run[key], section);
+  }
+  if (run.published) {
+    const link = element('a', 'Ver rama en GitHub', detail);
+    link.href = run.published;
+    link.target = '_blank';
+    link.rel = 'noopener';
+  } else if (run.status === 'approved' && run.repo) {
+    const form = element('details', '', detail, 'push-form');
+    element('summary', 'Publicar rama en GitHub', form);
+    element('p', 'Usa GitHub CLI o indica usuario y token personal para este push.', form);
+    const fields = element('div', '', form, 'fields');
+    const username = element('input', '', element('label', 'Usuario de GitHub (opcional)', fields));
+    const token = element('input', '', element('label', 'Token personal (opcional)', fields));
+    token.type = 'password';
+    token.autocomplete = 'off';
+    element('button', 'Subir rama ' + run.branch, form, 'primary').onclick = () => {
+      if (window.confirm('¿Publicar el commit aprobado en la rama ' + run.branch + ' del remoto origin?')) {
+        mutate('/runs/' + run.id + '/push', {username: username.value, token: token.value});
+      }
+    };
+  }
+  if (run.status === 'review') {
+    const actions = element('div', '', detail, 'actions');
+    element('button', 'Aprobar y crear commit', actions, 'primary').onclick = () => mutate('/runs/' + run.id + '/approve');
+    element('button', 'Rechazar', actions).onclick = () => mutate('/runs/' + run.id + '/reject');
+  }
+}
+async function refresh() {
+  try {
+    const project = activeProject;
+    const runs = await request('/runs?repo=' + encodeURIComponent(project?.path || ''));
+    if (project !== activeProject) return;
+    const signature = JSON.stringify(runs.map(run => [run.id, run.status]));
+    if (signature !== issueSignature) {
+      issueSignature = signature;
+      currentRuns = runs;
+      renderTasks();
+    }
+    render(runs);
+  }
+  catch (error) { byId('message').textContent = error.message; }
+}
+async function mutate(path, body) {
+  if (busy) return;
+  busy = true;
+  byId('launch').disabled = true;
+  byId('message').textContent = '';
+  try {
+    const origin = activeProject;
+    const result = await request(path, 'POST', body);
+    if (result.repo) {
+      const tab = tabs.get(result.repo);
+      if (tab) { tab.selected = result.id; tab.page = 'runs'; }
+    }
+    if (origin === activeProject && (!result.repo || result.repo === activeProject?.path)) {
+      selected = result.id;
+      if (result.repo || !activeProject) showPage('runs');
+      else if (path === '/runs' && !body) {
+        deactivate();
+        showPage('runs');
+      }
+      await refresh();
+    }
+  }
+  catch (error) { byId('message').textContent = error.message; }
+  finally { busy = false; byId('launch').disabled = false; }
+}
+const profiles = new Map();
+const roleLabels = {spec:'Spec Writer', builder:'Builder', review:'Revisión de código', security:'Seguridad', ux:'UX', ui:'UI'};
+const selectors = {};
+const required = ['spec', 'builder', 'review'];
+for (const [role, label] of Object.entries(roleLabels)) {
+  selectors[role] = element('select', '', element('label', label, byId('roles')));
+  selectors[role].required = required.includes(role);
+}
+function refreshModels() {
+  for (const [role, selector] of Object.entries(selectors)) {
+    const current = selector.value;
+    selector.replaceChildren(new Option(required.includes(role) ? 'Seleccionar modelo' : 'Desactivado', ''));
+    for (const [id, fields] of profiles) {
+      selector.add(new Option(fields.name.value || fields.model.value || 'Modelo ' + id, id));
+    }
+    selector.value = profiles.has(current) ? current : required.includes(role) ? (profiles.keys().next().value || '') : '';
+  }
+}
+let profileCount = 0;
+function addProfile(saved = {}) {
+  const id = saved.id || String(++profileCount);
+  profileCount = Math.max(profileCount, Number(id));
+  const card = element('div', '', byId('profiles'), 'profile');
+  const grid = element('div', '', card, 'fields');
+  const fields = {};
+  for (const [key, label, type, hint] of [
+    ['name','Nombre del perfil','text','Ej. Modelo de revisión'],
+    ['url','URL base del proveedor','url','https://api.example.com/v1'],
+    ['model','Identificador del modelo','text','ID ofrecido por el proveedor'],
+    ['token','Token API (opcional)','password','Sin token para un proveedor local abierto']
+  ]) {
+    const input = element('input', '', element('label', label, grid));
+    input.type = type;
+    input.placeholder = hint;
+    input.autocomplete = 'off';
+    input.value = key === 'token' ? '' : (saved[key] || '');
+    fields[key] = input;
+    if (key === 'name' || key === 'model') input.oninput = refreshModels;
+  }
+  const actions = element('div', '', card, 'actions');
+  const test = element('button', 'Probar conexión', actions);
+  test.type = 'button';
+  const remove = element('button', 'Quitar', actions);
+  remove.type = 'button';
+  const status = element('span', '', actions, 'hint verified');
+  status.setAttribute('role', 'status');
+  test.onclick = async () => {
+    test.disabled = true;
+    status.textContent = 'Probando…';
+    try {
+      const data = await request('/models/test', 'POST', values(fields));
+      status.textContent = data.connected ? 'Conexión verificada' : 'Respuesta vacía';
+    } catch (error) { status.textContent = error.message; }
+    finally { test.disabled = false; }
+  };
+  remove.onclick = () => { profiles.delete(id); card.remove(); refreshModels(); saveSettings(); };
+  profiles.set(id, fields);
+  refreshModels();
+}
+function values(fields) {
+  return Object.fromEntries(Object.entries(fields).map(([key,input]) => [key,input.value]));
+}
+const settingsKey = 'ai-factory-model-profiles-v1';
+let activeProject;
+let projectRoles = {};
+function saveSettings() {
+  const saved = [...profiles].map(([id, fields]) => ({
+    id, name: fields.name.value, url: fields.url.value, model: fields.model.value
+  }));
+  const roles = Object.fromEntries(Object.entries(selectors).map(([role, node]) => [role, node.value]));
+  if (activeProject) projectRoles[activeProject.path] = roles;
+  try { localStorage.setItem(settingsKey, JSON.stringify({profiles:saved, roles, projectRoles})); }
+  catch { /* The workflow also works with browser storage disabled. */ }
+}
+byId('add').onclick = () => { addProfile(); saveSettings(); };
+byId('admin-pane').addEventListener('change', saveSettings);
+byId('roles-pane').addEventListener('change', saveSettings);
+let taskList = [], currentRuns = [], issueSignature;
+const activeStates = new Set(['queued','running','review']);
+function renderTasks() {
+  const list = byId('task-list');
+  list.replaceChildren();
+  const filter = byId('issue-filter').value;
+  const progress = new Set(currentRuns.filter(run => activeStates.has(run.status)).map(run => run.task_id));
+  const visible = taskList.filter(task => filter === 'all' || (filter === 'closed' ? task.closed : !task.closed));
+  if (!visible.length) element('p', activeProject ? 'No hay issues en esta vista.' : 'Abre un proyecto para ver sus issues.', list);
+  for (const task of visible) {
+    const inProgress = progress.has(task.id);
+    const row = element('div', '', list, inProgress ? 'task-row issue-active' : 'task-row');
+    const copy = element('div', '', row);
+    const latest = currentRuns.find(run => run.task_id === task.id);
+    element('strong', task.title, copy);
+    element('p', task.instructions, copy);
+    const status = task.closed ? 'Cerrado' : inProgress ? labels[latest.status] : 'Abierto';
+    element('span', status, copy, 'issue-status');
+    const actions = element('div', '', row, 'actions issue-actions');
+    if (latest) element('button', 'Ver ejecución', actions).onclick = () => {
+      selected = latest.id;
+      showPage('runs');
+      render(currentRuns);
+    };
+    if (!task.closed && !inProgress) element('button', 'Enviar a la fábrica', actions, 'primary').onclick = () => runTask(task);
+    if (!inProgress) element('button', task.closed ? 'Reabrir' : 'Cerrar', actions).onclick = () => handle(async () => {
+      const project = activeProject;
+      const updated = await request('/tasks/state', 'POST', {repo:project.path,id:task.id,closed:!task.closed});
+      if (activeProject !== project) return;
+      taskList = taskList.map(item => item.id === updated.id ? updated : item);
+      renderTasks();
+    });
+  }
+}
+byId('issue-filter').onchange = renderTasks;
+async function runTask(task) {
+  if (!activeProject) return;
+  const fields = {repo: activeProject.path, task_id: task.id};
+  if (required.some(role => !selectors[role].value || !profiles.get(selectors[role].value)?.model.value)) {
+    byId('message').textContent = 'Configura los modelos y asigna los tres roles obligatorios.';
+    showPage('roles');
+    return;
+  }
+  fields.roles = Object.fromEntries(Object.entries(selectors).filter(([, node]) => node.value).map(([role,node]) => [role,node.value]));
+  fields.profiles = Object.fromEntries([...new Set(Object.values(fields.roles))].map(id => [id,values(profiles.get(id))]));
+  await mutate('/runs', fields);
+}
+byId('project').onsubmit = event => {
+  event.preventDefault();
+  handle(async () => {
+    await request('/project-data', 'POST', {...Object.fromEntries(new FormData(event.target)), repo:activeProject.path});
+    byId('context-status').textContent = 'Ficha guardada.';
+  });
+};
+byId('add-task').onclick = () => {
+  byId('new-task-form').hidden = false;
+  byId('new-task-form').elements.title.focus();
+};
+byId('cancel-task').onclick = () => { byId('new-task-form').hidden = true; };
+byId('new-task-form').onsubmit = event => {
+  event.preventDefault();
+  handle(async () => {
+    const project = activeProject;
+    const task = await request('/tasks', 'POST', {...Object.fromEntries(new FormData(event.target)), repo:project.path});
+    if (activeProject !== project) return;
+    taskList.unshift(task);
+    event.target.reset();
+    event.target.hidden = true;
+    renderTasks();
+  });
+};
+try {
+  const saved = JSON.parse(localStorage.getItem(settingsKey) || 'null');
+  projectRoles = saved?.projectRoles || {};
+  for (const item of saved?.profiles || []) addProfile(item);
+  for (const [role, id] of Object.entries(saved?.roles || {})) {
+    if (selectors[role] && profiles.has(id)) selectors[role].value = id;
+  }
+} catch { /* Invalid or disabled browser storage does not block setup. */ }
+if (!profiles.size) addProfile();
+let currentFolder, pickerMode, importRepo;
+let githubRepos = [], loginTimer;
+const tabs = new Map();
+let currentPage = 'projects', activation = 0;
+function showPage(page) {
+  currentPage = page;
+  for (const name of ['projects','tasks','runs','admin','roles','github']) byId(name + '-pane').hidden = name !== page;
+  document.querySelectorAll('[data-page]').forEach(button => button.setAttribute('aria-selected', button.dataset.page === page));
+}
+for (const button of document.querySelectorAll('[data-page],[data-open]')) {
+  button.onclick = () => { byId('message').textContent = ''; showPage(button.dataset.page || button.dataset.open); };
+}
+function rememberTab() {
+  if (activeProject) Object.assign(tabs.get(activeProject.path), {page:currentPage, selected, filter:byId('issue-filter').value});
+}
+function renderTabs() {
+  const bar = byId('project-tabs');
+  bar.replaceChildren();
+  bar.hidden = tabs.size === 0;
+  for (const tab of tabs.values()) {
+    const button = element('button', tab.name, bar);
+    button.title = tab.path;
+    button.setAttribute('aria-selected', tab.path === activeProject?.path);
+    button.onclick = () => handle(() => activate(tab));
+  }
+  byId('close-project').disabled = !activeProject;
+}
+function resetRuns() {
+  currentRuns = [];
+  issueSignature = undefined;
+  renderTasks();
+  render([], true);
+}
+function deactivate() {
+  rememberTab();
+  activation++;
+  activeProject = undefined;
+  selected = undefined;
+  taskList = [];
+  byId('active-project').textContent = 'Selecciona un proyecto para empezar.';
+  byId('task-project').textContent = 'Abre un proyecto para gestionar sus issues.';
+  for (const id of ['project','picker','repo-meta','check-release','new-task-form']) byId(id).hidden = true;
+  byId('release-status').textContent = '';
+  byId('add-task').disabled = true;
+  renderTabs();
+  resetRuns();
+}
+async function activate(project) {
+  const generation = ++activation;
+  const data = await request('/project-data?repo=' + encodeURIComponent(project.path));
+  if (generation !== activation) return;
+  rememberTab();
+  const tab = tabs.get(project.path) || {...project, page:'projects', filter:'open'};
+  tabs.set(tab.path, tab);
+  activeProject = tab;
+  selected = tab.selected;
+  byId('issue-filter').value = tab.filter;
+  for (const key of ['description','stack','database','goal','test']) {
+    byId('project').elements[key].value = data.context[key] || '';
+  }
+  const meta = byId('repo-meta');
+  meta.replaceChildren();
+  for (const [label, value] of [
+    ['Carpeta de trabajo', tab.path],
+    ['Repositorio', data.git.github || (data.git.has_origin ? 'Remoto Git configurado' : 'Repositorio local')],
+    ['Rama', data.git.branch],
+    ['Versión local', data.git.version + ' · ' + data.git.commit.slice(0,8)]
+  ]) {
+    const item = element('div', '', meta);
+    element('dt', label, item);
+    element('dd', value, item);
+  }
+  meta.hidden = false;
+  byId('check-release').hidden = !data.git.github;
+  byId('release-status').textContent = tab.release || '';
+  byId('context-status').textContent = '';
+  byId('task-project').textContent = tab.name;
+  byId('add-task').disabled = false;
+  byId('new-task-form').reset();
+  byId('new-task-form').hidden = true;
+  taskList = data.tasks;
+  const assigned = projectRoles[tab.path];
+  if (assigned) {
+    for (const [role, node] of Object.entries(selectors)) node.value = profiles.has(assigned[role]) ? assigned[role] : '';
+  } else {
+    for (const [role,node] of Object.entries(selectors)) node.value = required.includes(role) ? (profiles.keys().next().value || '') : '';
+  }
+  byId('active-project').textContent = tab.name;
+  byId('project').hidden = false;
+  byId('picker').hidden = true;
+  renderTabs();
+  resetRuns();
+  showPage(tab.page);
+  await refresh();
+}
+byId('close-project').onclick = () => handle(async () => {
+  if (!activeProject) return;
+  const path = activeProject.path;
+  deactivate();
+  tabs.delete(path);
+  renderTabs();
+  const next = [...tabs.values()].at(-1);
+  if (next) await activate(next);
+  else showPage('projects');
+});
+byId('check-release').onclick = () => handle(async () => {
+  const tab = activeProject;
+  if (!tab) return;
+  const result = await request('/project-release?repo=' + encodeURIComponent(tab.path));
+  tab.release = result.tag ? 'Último release: ' + result.tag + (result.published ? ' · ' + result.published.slice(0,10) : '') : 'Sin release publicado accesible.';
+  if (tab === activeProject) byId('release-status').textContent = tab.release;
+});
+async function readFolder(path = '.') {
+  currentFolder = await request('/folders?path=' + encodeURIComponent(path));
+  byId('folder-name').textContent = currentFolder.root + (currentFolder.path === '.' ? '' : '/' + currentFolder.path);
+  byId('parent-folder').disabled = currentFolder.path === '.';
+  byId('select-folder').disabled = pickerMode === 'open' && !currentFolder.isRepo;
+  const list = byId('directories');
+  list.replaceChildren();
+  for (const child of currentFolder.directories) {
+    element('button', child.name, list).onclick = () => handle(() => readFolder(child.path));
+  }
+}
+async function handle(action) {
+  byId('message').textContent = '';
+  try { await action(); } catch (error) { byId('message').textContent = error.message; }
+}
+function pick(mode, repository) {
+  pickerMode = mode;
+  importRepo = repository;
+  showPage('projects');
+  byId('picker').hidden = false;
+  byId('project-name-label').hidden = mode !== 'new';
+  byId('picker-title').textContent = {open:'Abrir repositorio local',new:'Crear proyecto Git',clone:'Destino para ' + repository}[mode];
+  byId('select-folder').textContent = {open:'Abrir este repositorio',new:'Crear en esta carpeta',clone:'Clonar en esta carpeta'}[mode];
+  byId('select-folder').disabled = true;
+  handle(() => readFolder(currentFolder?.path || '.'));
+}
+byId('open-project').onclick = () => pick('open');
+byId('new-project').onclick = () => pick('new');
+byId('close-picker').onclick = () => { byId('picker').hidden = true; };
+byId('parent-folder').onclick = () => handle(() => readFolder(currentFolder.path.split('/').slice(0,-1).join('/') || '.'));
+byId('select-folder').onclick = () => handle(async () => {
+  const button = byId('select-folder');
+  button.disabled = true;
+  try {
+    if (pickerMode === 'open') await activate(await request('/projects/open','POST',{path:currentFolder.path}));
+    if (pickerMode === 'new') await activate(await request('/projects/new','POST',{parent:currentFolder.path,name:byId('project-name').value}));
+    if (pickerMode === 'clone') await activate(await request('/github/clone','POST',{parent:currentFolder.path,name:importRepo}));
+  } finally { button.disabled = false; }
+});
+function renderGithub() {
+  const list = byId('github-repos');
+  const filter = byId('github-search').value.toLowerCase();
+  list.replaceChildren();
+  for (const repo of githubRepos.filter(item => item.name.toLowerCase().includes(filter))) {
+    const label = repo.name + (repo.private ? ' · Privado' : ' · Público') + (repo.push ? ' · Escritura' : ' · Lectura');
+    element('button', label, list).onclick = () => pick('clone', repo.name);
+  }
+}
+async function refreshGitHub() {
+  const status = await request('/github/status');
+  byId('github-status').textContent = status.connected ? 'Conectado como ' + status.login
+    : status.installed ? 'GitHub CLI disponible. Falta iniciar sesión.' : 'GitHub CLI no está instalado. Puedes usar usuario y token personal para publicar un commit.';
+  githubRepos = status.connected ? await request('/github/repositories') : [];
+  renderGithub();
+}
+async function pollLogin() {
+  const data = await request('/github/login');
+  const panel = byId('github-login');
+  panel.replaceChildren();
+  if (data.pending) {
+    if (data.code) {
+      panel.append('Código de autorización: ' + data.code + ' · ');
+      const link = element('a','Autorizar en GitHub',panel);
+      link.href = 'https://github.com/login/device';
+      link.target = '_blank';
+      link.rel = 'noopener';
+    } else panel.textContent = 'Esperando el código de autorización…';
+    loginTimer = setTimeout(() => handle(pollLogin), 1200);
+  } else {
+    panel.textContent = data.error || '';
+    await refreshGitHub();
+  }
+}
+byId('github-connect').onclick = () => handle(async () => {
+  await request('/github/login','POST');
+  clearTimeout(loginTimer);
+  await pollLogin();
+});
+byId('github-refresh').onclick = () => handle(refreshGitHub);
+byId('github-search').oninput = renderGithub;
+
+byId('launch').onclick = () => { if (activeProject) deactivate(); mutate('/runs'); };
+refresh();
+setInterval(() => { if (!busy) refresh(); }, 1000);
+</script>
+</html>
