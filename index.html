@@ -2,7 +2,7 @@
 <html lang="es">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Factory · Invoice Demo</title>
+<title>AI Factory</title>
 <style>
 :root{color-scheme:dark;--bg:#101319;--panel:#191e27;--border:#303949;--ink:#f1f4fa;--muted:#aab6c7;--accent:#b8f5d1}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui}header{border-bottom:1px solid var(--border);padding:18px max(24px,calc((100vw - 1080px)/2));color:var(--accent);font-weight:750;letter-spacing:.08em}main{max-width:1128px;margin:auto;padding:42px 24px}h1{font-size:clamp(36px,6vw,60px);letter-spacing:-.06em;margin:0}h2{font-size:18px;margin:0 0 14px}p{color:var(--muted);line-height:1.5}.intro{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}.layout{display:grid;grid-template-columns:250px 1fr;gap:18px}.panel,.stage{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}.stage{padding:14px}.stage small{display:block;color:var(--muted);margin-top:5px}.active{border-color:var(--accent)}button{font:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:1px solid var(--border);padding:9px 13px;background:var(--panel);color:var(--ink)}button.primary{background:var(--accent);color:#13271d;border-color:var(--accent)}button:disabled{opacity:.55;cursor:wait}#history button{display:block;width:100%;text-align:left;margin:8px 0}#history [aria-current=true]{border-color:var(--accent)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#11151c;border-radius:8px;padding:14px;color:#cbd8ea}details{border-top:1px solid var(--border);padding:12px 0}summary{cursor:pointer}.actions{display:flex;gap:8px;margin-top:12px}.activity{padding-left:18px;line-height:1.65}#message{color:#ffb4aa}@media(max-width:700px){.layout{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}main{padding-top:24px}}
 
@@ -12,54 +12,79 @@
 
 body{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;background:#141820;border-right:1px solid var(--border);padding:25px 16px}.sidebar header{padding:0 8px 24px;border:0}.sidebar .navigation{display:grid;gap:6px}.sidebar .navigation button{text-align:left;width:100%;background:transparent;border-color:transparent;color:var(--muted)}.sidebar .navigation button[aria-selected=true]{background:#25352f;color:var(--accent);border-color:#354a40}main{width:100%;min-width:0}.task-row{border-top:1px solid var(--border);padding:12px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}.task-row p{margin:5px 0}.workspace + .workspace{margin-top:18px}#project{margin-top:20px}#task-list{margin-top:16px}@media(max-width:680px){body{display:block}.sidebar{position:static;height:auto;padding:14px;border-right:0;border-bottom:1px solid var(--border)}.sidebar header{padding-bottom:12px}.sidebar .navigation{display:flex;margin:0}.sidebar .navigation button{width:auto}}
 
-.project-bar{margin-bottom:22px;border-bottom:1px solid var(--border)}.project-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.project-tabs{display:flex;overflow-x:auto;gap:5px;padding-bottom:4px}.project-tabs button{white-space:nowrap;border-radius:9px 9px 2px 2px}.project-tabs button[aria-selected=true]{background:var(--accent);color:#13271d}.repo-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}.repo-meta div{min-width:0;padding:10px;background:#141820;border-radius:8px}.repo-meta dt{color:var(--muted);font-size:13px}.repo-meta dd{margin:5px 0 0;overflow-wrap:anywhere}.issues-toolbar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.issues-toolbar select{width:auto}.issue-actions{justify-content:flex-end;margin:0}.issue-status{color:var(--accent);font-size:12px}.task-row{align-items:flex-start}.task-row>div:first-child{min-width:0;overflow-wrap:anywhere}
+.project-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.project-tabs{display:flex;overflow-x:auto;gap:5px;padding-bottom:4px}.project-tabs button{white-space:nowrap;border-radius:9px 9px 2px 2px}.project-tabs button[aria-selected=true]{background:var(--accent);color:#13271d}.repo-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}.repo-meta div{min-width:0;padding:10px;background:#141820;border-radius:8px}.repo-meta dt{color:var(--muted);font-size:13px}.repo-meta dd{margin:5px 0 0;overflow-wrap:anywhere}.issues-toolbar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.issues-toolbar select{width:auto}.issue-actions{justify-content:flex-end;margin:0}.issue-status{color:var(--accent);font-size:12px}.task-row{align-items:flex-start}.task-row>div:first-child{min-width:0;overflow-wrap:anywhere}
 
-.project-bar:has(.project-tabs[hidden]){display:none}.task-row{margin:10px 0;border:1px solid var(--border);border-radius:10px;padding:13px}.issue-active{border-color:#55f8aa;box-shadow:0 0 10px #51f7a333,inset 0 0 8px #51f7a31c}.run-card{display:flex!important;align-items:center;justify-content:space-between;gap:9px}.run-indicator{width:9px;height:9px;flex:0 0 9px;border-radius:50%}.run-indicator.approved{background:#55f8aa}.run-indicator.rejected{background:#ff6b78}.run-indicator.review{background:#ffad55}
+.task-row{margin:10px 0;border:1px solid var(--border);border-radius:10px;padding:13px}.issue-active{border-color:#55f8aa;box-shadow:0 0 10px #51f7a333,inset 0 0 8px #51f7a31c}.run-card{display:flex!important;align-items:center;justify-content:space-between;gap:9px}.run-indicator{width:9px;height:9px;flex:0 0 9px;border-radius:50%}.run-indicator.approved{background:#55f8aa}.run-indicator.rejected{background:#ff6b78}.run-indicator.review{background:#ffad55}
 
-.sidebar{display:flex;flex-direction:column}.sidebar #settings-menu{margin-top:auto;text-align:left}.sidebar #settings-menu[aria-selected=true]{border-color:var(--accent)}.project-bar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.tab-strip{min-width:0;display:flex;align-items:flex-start;gap:6px}.project-tabs:empty{display:none}.project-tab{display:flex;align-items:center;gap:2px;white-space:nowrap}.project-tab .tab-close{padding:6px 8px;border-color:transparent;color:var(--muted)}#add-project-tab,#theme-toggle{min-width:40px;font-size:18px;padding:5px 9px}.settings-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.settings-nav [aria-current=true]{border-color:var(--accent)}.checkbox-row{display:flex;align-items:center;gap:10px;color:var(--ink)}.checkbox-row input{width:auto;accent-color:#39b879}
+.sidebar{display:flex;flex-direction:column}.sidebar #settings-menu{margin-top:auto;text-align:left}.sidebar #settings-menu[aria-selected=true]{border-color:var(--accent)}.tab-strip{min-width:0;display:flex;align-items:flex-start;gap:6px}.project-tabs:empty{display:none}.project-tab{display:flex;align-items:center;gap:2px;white-space:nowrap}.project-tab .tab-close{padding:6px 8px;border-color:transparent;color:var(--muted)}#add-project-tab,#theme-toggle{min-width:40px;font-size:18px;padding:5px 9px}.settings-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.settings-nav [aria-current=true]{border-color:var(--accent)}.checkbox-row{display:flex;align-items:center;gap:10px;color:var(--ink)}.checkbox-row input{width:auto;accent-color:#39b879}
 :root[data-theme=light]{color-scheme:light;--bg:#f3f6f8;--panel:#fff;--border:#cbd5e0;--ink:#172334;--muted:#4c5e70;--accent:#177452}[data-theme=light] .sidebar,[data-theme=light] .repo-meta div{background:#e8eef2}[data-theme=light] input,[data-theme=light] select,[data-theme=light] textarea,[data-theme=light] pre{background:#f3f6f8;color:var(--ink)}[data-theme=light] .sidebar .navigation button[aria-selected=true]{background:#d7eee4;color:#12573e;border-color:#a2cbbc}[data-theme=light] button.primary,[data-theme=light] .project-tabs button[aria-selected=true]{color:white}[data-theme=light] #message{color:#9b2c2c}[data-theme=light] .issue-active{border-color:#00a356;box-shadow:0 0 8px #00a35645}
 @media(max-width:680px){.sidebar #settings-menu{align-self:flex-start}}
+
+body{grid-template-rows:64px minmax(0,1fr)}
+.sidebar{grid-column:1;grid-row:1 / span 2;align-self:start;z-index:3}
+.topbar{grid-column:2;grid-row:1;position:sticky;top:0;z-index:4;min-width:0;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--panel);border-bottom:1px solid var(--border);color:var(--ink);letter-spacing:normal}
+main{grid-column:2;grid-row:2;align-self:start;margin:0 auto;padding:24px}
+.tab-strip,.project-tabs{align-items:center}
+.tab-strip{flex:0 1 auto}
+.project-tabs{padding-bottom:0;scrollbar-width:thin}
+.project-tabs button{border-radius:8px}
+.project-tab{gap:0}
+.project-tab>.icon-label:first-child{max-width:200px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.project-tab .tab-close{margin-right:4px}
+#add-project-tab,#theme-toggle{display:inline-flex;justify-content:center;align-items:center;flex:0 0 38px;width:38px;min-width:38px;height:38px;padding:0}
+#theme-toggle .ui-icon,#add-project-tab .ui-icon{width:19px;height:19px}
+.ui-icon{width:17px;height:17px;flex:none;vertical-align:middle}
+.icon-label{display:inline-flex;align-items:center;gap:8px}
+.stage .icon-label{gap:7px}
+.review-summary .ui-icon{margin:0 6px;color:var(--accent)}
+@media(max-width:680px){
+  body{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:54px auto minmax(0,1fr)}
+  .topbar{grid-column:1;grid-row:1;padding:0 14px}
+  .sidebar{grid-column:1;grid-row:2;padding:10px 14px;gap:4px}
+  .sidebar header{padding:4px 8px}
+  main{grid-column:1;grid-row:3;padding:16px}
+}
 </style>
 <aside class="sidebar">
 <header>AI FACTORY</header>
   <nav class="navigation" aria-label="Secciones de AI Factory">
-    <button type="button" data-page="projects" aria-selected="true">Proyectos</button>
-    <button type="button" data-page="tasks" aria-selected="false">Tareas</button>
-    <button type="button" data-page="runs" aria-selected="false">Ejecuciones</button>
+    <button type="button" data-page="projects" data-icon="folder" aria-selected="true">Proyectos</button>
+    <button type="button" data-page="tasks" data-icon="issue" aria-selected="false">Tareas</button>
+    <button type="button" data-page="runs" data-icon="play" aria-selected="false">Ejecuciones</button>
   </nav>
-  <button type="button" id="settings-menu" data-page="settings" aria-selected="false">Ajustes</button>
+  <button type="button" id="settings-menu" data-icon="settings" data-page="settings" aria-selected="false">Ajustes</button>
 </aside>
-<main>
-  <div class="project-bar">
+<header class="topbar" aria-label="Barra superior">
     <div class="tab-strip">
       <div id="project-tabs" class="project-tabs" aria-label="Proyectos abiertos"></div>
-      <button id="add-project-tab" type="button" aria-label="Añadir pestaña de proyecto" title="Añadir proyecto">+</button>
+      <button id="add-project-tab" type="button" data-icon="plus" aria-label="Añadir pestaña de proyecto" title="Añadir proyecto"></button>
     </div>
-    <button id="theme-toggle" type="button" aria-label="Activar tema claro" title="Activar tema claro">☀</button>
-  </div>
+    <button id="theme-toggle" type="button" data-icon="sun" aria-label="Activar tema claro" title="Activar tema claro"></button>
+</header>
+<main>
   <p id="message" role="alert"></p>
   <section id="hub-pane" class="panel workspace">
     <h2 class="pane-title">Proyectos</h2>
     <div class="project-actions">
-      <button id="open-project" type="button">Abrir proyecto local</button>
-      <button id="new-project" type="button">Nuevo proyecto</button>
-      <button type="button" id="import-project">Importar de GitHub</button>
+      <button id="open-project" data-icon="folderOpen" type="button">Abrir proyecto local</button>
+      <button id="new-project" data-icon="folderPlus" type="button">Nuevo proyecto</button>
+      <button type="button" id="import-project" data-icon="branch">Importar de GitHub</button>
     </div>
     <div id="picker" class="panel picker" hidden>
       <h3 id="picker-title">Abrir proyecto</h3>
       <p id="folder-name"></p>
-      <button id="parent-folder" type="button">Subir carpeta</button>
+      <button id="parent-folder" data-icon="arrowUp" type="button">Subir carpeta</button>
       <div class="directories" id="directories"></div>
       <label id="project-name-label" hidden>Nombre del proyecto<input id="project-name" placeholder="invoice-demo"></label>
-      <div class="actions"><button id="select-folder" type="button" class="primary">Seleccionar</button><button id="close-picker" type="button">Cancelar</button></div>
+      <div class="actions"><button id="select-folder" data-icon="check" type="button" class="primary">Seleccionar</button><button id="close-picker" data-icon="close" type="button">Cancelar</button></div>
     </div>
-    <p><button id="launch" type="button" class="quiet">Ejecutar demo de Invoice</button></p>
+    <p><button id="launch" data-icon="play" type="button" class="quiet">Ejecutar demo de Invoice</button></p>
   </section>
   <section id="projects-pane" class="panel workspace" hidden>
     <h2 class="pane-title">Proyectos</h2>
     <p id="active-project" class="project-label">Selecciona un proyecto para empezar.</p>
     <dl id="repo-meta" class="repo-meta" hidden></dl>
-    <button id="check-release" type="button" hidden>Consultar último release</button>
+    <button id="check-release" data-icon="tag" type="button" hidden>Consultar último release</button>
     <p id="release-status" role="status"></p>
     <form id="project" hidden>
       <h3>Ficha del proyecto</h3>
@@ -82,7 +107,7 @@ body{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}.si
         <option value="open">Abiertos</option>
         <option value="closed">Cerrados</option><option value="all">Todos</option>
       </select>
-      <button id="add-task" type="button" class="primary" disabled>Nuevo issue</button>
+      <button id="add-task" data-icon="plus" type="button" class="primary" disabled>Nuevo issue</button>
     </div>
     <form id="new-task-form" hidden>
       <div class="fields">
@@ -94,10 +119,10 @@ body{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}.si
     <div id="task-list"></div>
   </section>
   <nav id="settings-nav" class="settings-nav" aria-label="Ajustes generales" hidden>
-    <button type="button" data-open="settings">General</button>
-    <button type="button" data-open="admin">Modelos</button>
-    <button type="button" data-open="roles">Roles</button>
-    <button type="button" data-open="github">GitHub</button>
+    <button type="button" data-open="settings" data-icon="settings">General</button>
+    <button type="button" data-open="admin" data-icon="cpu">Modelos</button>
+    <button type="button" data-open="roles" data-icon="users">Roles</button>
+    <button type="button" data-open="github" data-icon="branch">GitHub</button>
   </nav>
   <section id="settings-pane" class="panel workspace" hidden>
     <h2 class="pane-title">Ajustes</h2>
@@ -109,7 +134,7 @@ body{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}.si
     <h2 class="pane-title">Modelos</h2>
     <p class="hint">Endpoints compatibles con Chat Completions. Los perfiles se guardan en el navegador. Los tokens solo se usan durante la sesión de la pestaña.</p>
     <div id="profiles"></div>
-    <button id="add" type="button">Añadir modelo</button>
+    <button id="add" data-icon="plus" type="button">Añadir modelo</button>
   </section>
   <section id="roles-pane" class="panel workspace" hidden>
     <h2 class="pane-title">Asignación por rol</h2>
@@ -119,7 +144,7 @@ body{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}.si
   <section id="github-pane" class="panel workspace" hidden>
     <h2 class="pane-title">GitHub</h2>
     <p id="github-status" role="status">Comprueba la conexión para ver tus repositorios.</p>
-    <div class="actions"><button id="github-connect" type="button">Conectar GitHub</button><button id="github-refresh" type="button">Actualizar repositorios</button></div>
+    <div class="actions"><button id="github-connect" data-icon="link" type="button">Conectar GitHub</button><button id="github-refresh" data-icon="refresh" type="button">Actualizar repositorios</button></div>
     <p id="github-login" class="github-login" role="status"></p>
     <label>Buscar repositorio<input id="github-search" type="search" placeholder="organización/repositorio"></label>
     <div id="github-repos" class="github-list"></div>
@@ -132,7 +157,49 @@ body{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}.si
 </main>
 <script>
 const byId = id => document.getElementById(id);
-const stages = ['Spec Writer', 'Builder', 'Revisión', 'Aprobación'];
+const stages = [['Spec Writer','spec'], ['Builder','builder'], ['Revisión','review'], ['Aprobación','check']];
+const paths = {
+  folder:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z',
+  folderOpen:'M3 18V7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v2 M3 18l3-7h16l-3 7z',
+  folderPlus:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z M12 10v6m-3-3h6',
+  issue:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zm0-14v4m0 4h.01',
+  play:'M8 4v16l13-8z',
+  settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M10 2h4l.5 3 2 1.2 2.9-1.1 2 3.4-2.4 2 .1 2.5 2.3 2-2 3.4-2.9-1.1-2 1.2-.5 3h-4l-.5-3-2-1.2-2.9 1.1-2-3.4 2.4-2-.1-2.5-2.3-2 2-3.4 2.9 1.1 2-1.2z',
+  branch:'M6 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm12-14a2 2 0 1 0 0 4 2 2 0 0 0 0-4z M6 7v10m12-10a8 8 0 0 1-8 8H6',
+  arrowUp:'M12 20V5m-6 6 6-6 6 6',
+  check:'m5 12 4 4L19 6',
+  close:'m6 6 12 12M18 6 6 18',
+  tag:'M20 13l-7 7L3 10V3h7l10 10zM7 7h.01',
+  plus:'M12 5v14M5 12h14',
+  cpu:'M7 7h10v10H7z M10 10h4v4h-4z M4 9h3m-3 6h3m10-6h3m-3 6h3M9 4v3m6-3v3m-6 10v3m6-3v3',
+  users:'M9 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2 M16 4a3 3 0 0 1 0 6m3 10v-2a5 5 0 0 0-2-4',
+  link:'M9 15l6-6m-7 4-2 2a3 3 0 0 0 4 4l3-3m-2-8 3-3a3 3 0 0 1 4 4l-2 2',
+  refresh:'M20 10a8 8 0 0 0-14-4L3 9m0-5v5h5m-4 5a8 8 0 0 0 14 4l3-3m0 5v-5h-5',
+  spec:'M6 3h8l4 4v14H6z M14 3v5h4M9 12h6m-6 4h6',
+  builder:'M14 6l4 4m-9 9-4 1 1-4L16 6a2.8 2.8 0 0 1 4 4z M3 21h18',
+  review:'m8 7-5 5 5 5m8-10 5 5-5 5m-3-12-2 14',
+  security:'M12 22s7-3 7-10V6l-7-3-7 3v6c0 7 7 10 7 10zm-3-10 2 2 4-4',
+  ux:'M4 12c4-6 12-6 16 0-4 6-12 6-16 0zm8-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+  ui:'M3 5h18v14H3z M3 9h18m-10 0v10',
+  sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0-6v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+  moon:'M19 15A8 8 0 0 1 9 5a8 8 0 1 0 10 10z',
+};
+function withIcon(node, name, label = true) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  const path = document.createElementNS(ns, 'path');
+  for (const [key, value] of Object.entries({viewBox:'0 0 24 24',class:'ui-icon',fill:'none',stroke:'currentColor',
+    'stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'})) {
+    svg.setAttribute(key, value);
+  }
+  path.setAttribute('d', paths[name]);
+  svg.append(path);
+  if (label) node.classList.add('icon-label');
+  node.prepend(svg);
+  return node;
+}
+for (const node of document.querySelectorAll('[data-icon]')) withIcon(node, node.dataset.icon);
+
 const labels = {queued:'En cola',running:'En curso',review:'Pendiente de aprobación',approved:'Aprobado',rejected:'Rechazado',failed:'Falló',changes:'Cambios solicitados'};
 let selected, snapshot, busy = false;
 function element(tag, value, parent, css) {
@@ -150,7 +217,11 @@ async function request(path, method = 'GET', body) {
   }
   const response = await fetch(path, init);
   const data = await response.json();
-  if (!response.ok) throw Error(data.error);
+  if (!response.ok) {
+    const error = Error(data.error);
+    error.status = response.status;
+    throw error;
+  }
   return data;
 }
 function render(runs, force = false) {
@@ -174,10 +245,10 @@ function render(runs, force = false) {
   }
   const steps = byId('steps');
   steps.replaceChildren();
-  stages.forEach((name, index) => {
+  stages.forEach(([name, icon], index) => {
     const active = run?.stage === index;
     const stage = element('div', '', steps, active ? 'stage active' : 'stage');
-    element('strong', name, stage);
+    withIcon(element('strong', name, stage), icon);
     element('small', index < (run?.stage ?? -1) ? 'Completado' : active ? labels[run.status] : 'Pendiente', stage);
   });
   const detail = byId('detail');
@@ -198,7 +269,8 @@ function render(runs, force = false) {
   for (const review of run.reviews || []) {
     const section = element('details', '', detail);
     const name = review.role + ' · ' + (review.verdict === 'pass' ? 'Conforme' : 'Cambios solicitados');
-    element('summary', name, section);
+    const summary = element('summary', name, section, 'review-summary');
+    withIcon(summary, reviewIcons[review.role] || 'review', false);
     section.open = expanded.has(name);
     element('pre', review.summary, section);
   }
@@ -282,11 +354,14 @@ async function mutate(path, body) {
   finally { busy = false; byId('launch').disabled = false; }
 }
 const profiles = new Map();
+const reviewIcons = {'Código':'review','Seguridad defensiva':'security','UX':'ux','UI (revisión de código)':'ui'};
 const roleLabels = {spec:'Spec Writer', builder:'Builder', review:'Revisión de código', security:'Seguridad', ux:'UX', ui:'UI'};
 const selectors = {};
 const required = ['spec', 'builder', 'review'];
 for (const [role, label] of Object.entries(roleLabels)) {
-  selectors[role] = element('select', '', element('label', label, byId('roles')));
+  const field = element('label', '', byId('roles'));
+  withIcon(element('span', label, field), role);
+  selectors[role] = element('select', '', field);
   selectors[role].required = required.includes(role);
 }
 function refreshModels() {
@@ -476,11 +551,11 @@ function renderTabs() {
   bar.replaceChildren();
   for (const tab of tabs.values()) {
     const group = element('div', '', bar, 'project-tab');
-    const button = element('button', tab.name, group);
+    const button = withIcon(element('button', tab.name, group), 'folder');
     button.title = tab.path;
     button.setAttribute('aria-selected', tab.path === activeProject?.path && projectPages.includes(currentPage));
     button.onclick = () => handle(() => activate(tab));
-    const close = element('button', '×', group, 'tab-close');
+    const close = withIcon(element('button', '', group, 'tab-close'), 'close');
     close.setAttribute('aria-label', 'Cerrar proyecto ' + tab.name);
     close.onclick = () => handle(() => closeTab(tab));
   }
@@ -581,7 +656,7 @@ async function readFolder(path = '.') {
   const list = byId('directories');
   list.replaceChildren();
   for (const child of currentFolder.directories) {
-    element('button', child.name, list).onclick = () => handle(() => readFolder(child.path));
+    withIcon(element('button', child.name, list), 'folder').onclick = () => handle(() => readFolder(child.path));
   }
 }
 async function handle(action) {
@@ -619,7 +694,7 @@ function renderGithub() {
   list.replaceChildren();
   for (const repo of githubRepos.filter(item => item.name.toLowerCase().includes(filter))) {
     const label = repo.name + (repo.private ? ' · Privado' : ' · Público') + (repo.push ? ' · Escritura' : ' · Lectura');
-    element('button', label, list).onclick = () => pick('clone', repo.name);
+    withIcon(element('button', label, list), 'branch').onclick = () => pick('clone', repo.name);
   }
 }
 async function refreshGitHub() {
@@ -662,9 +737,16 @@ byId('import-project').onclick = () => {
   handle(refreshGitHub);
 };
 async function loadSettings() {
-  const data = await request('/settings');
-  byId('auto-push').checked = data.auto_push;
-  byId('auto-push').disabled = false;
+  try {
+    const data = await request('/settings');
+    byId('auto-push').checked = data.auto_push;
+    byId('auto-push').disabled = false;
+    byId('settings-status').textContent = '';
+  } catch (error) {
+    if (error.status !== 404) throw error;
+    byId('auto-push').disabled = true;
+    byId('settings-status').textContent = 'Reinicia ai_factory.py con la misma versión que esta interfaz para cargar los ajustes.';
+  }
 }
 byId('auto-push').onchange = async event => {
   const checkbox = event.target;
@@ -683,7 +765,8 @@ const themeButton = byId('theme-toggle');
 function theme(mode) {
   document.documentElement.dataset.theme = mode;
   const dark = mode === 'dark';
-  themeButton.textContent = dark ? '☀' : '☾';
+  themeButton.replaceChildren();
+  withIcon(themeButton, dark ? 'sun' : 'moon');
   themeButton.title = dark ? 'Activar tema claro' : 'Activar tema oscuro';
   themeButton.setAttribute('aria-label', themeButton.title);
 }
