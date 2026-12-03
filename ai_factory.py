@@ -202,7 +202,8 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/project-data":
                 relative = parse_qs(url.query).get("repo", [""])[0]
                 repo = projects.local_project(root, {"path": relative}, git)["path"]
-                return self.respond({**project_data(repo), "git": projects.metadata(repo, git)})
+                return self.respond({**project_data(repo), "git": projects.metadata(repo, git),
+                                     "readme": projects.readme(repo, git)})
             if url.path == "/project-release":
                 relative = parse_qs(url.query).get("repo", [""])[0]
                 repo = projects.local_project(root, {"path": relative}, git)["path"]
@@ -277,7 +278,13 @@ class Handler(BaseHTTPRequestHandler):
                 repo = projects.local_project(self.server.project_root, {"path": body["repo"]}, git)["path"]
                 with closing(database()) as db, db:
                     if self.path == "/project-data":
-                        data = {key: limited_text(body, key, 2000) for key in ("description", "stack", "database", "goal", "test")}
+                        data = {"description": limited_text(body, "description", 2000),
+                                "test": limited_text(body, "test", 2000)}
+                        if "brief" in body:
+                            data["brief"] = limited_text(body, "brief", 8000)
+                        else:
+                            for key in ("stack", "database", "goal"):
+                                data[key] = limited_text(body, key, 2000)
                         db.execute("INSERT OR REPLACE INTO project_context VALUES (?, ?)", (repo, json.dumps(data)))
                     else:
                         data = {"id": uuid.uuid4().hex, "title": limited_text(body, "title", 120, True),
@@ -316,7 +323,7 @@ class Handler(BaseHTTPRequestHandler):
                     body.update(task=task["title"] + "\n\n" + task["instructions"], test=context.get("test", ""))
                 config = model_flow.prepare(body) if body else None
                 if config:
-                    config["project_context"] = {key: context.get(key, "") for key in ("description", "stack", "database", "goal")}
+                    config["project_context"] = {key: context[key] for key in ("description", "brief", "stack", "database", "goal") if context.get(key)}
             except (KeyError, TypeError, ValueError, AttributeError, OSError, RuntimeError) as error:
                 return self.respond({"error": str(error) or "Configuración inválida."}, 400)
             run = {"id": uuid.uuid4().hex, "status": "queued", "stage": -1, "events": []}

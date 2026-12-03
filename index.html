@@ -44,13 +44,29 @@ main{grid-column:2;grid-row:2;align-self:start;margin:0 auto;padding:24px}
   .sidebar header{padding:4px 8px}
   main{grid-column:1;grid-row:3;padding:16px}
 }
+
+.project-tab{background:var(--bg);border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.project-tab.tab-active{background:var(--accent);border-color:var(--accent);color:#13271d}
+.project-tabs .project-tab button,.project-tabs .project-tab button[aria-selected=true]{border:0;background:transparent;color:inherit;border-radius:0}
+.project-tabs .project-tab .tab-close{margin:0;padding:8px;border-left:1px solid var(--border)}
+.project-tabs .project-tab.tab-active .tab-close{border-color:currentColor}
+[data-theme=light] .project-tab.tab-active{color:white}
+.project-tabs .project-tab button:focus-visible{outline-offset:-3px}
+.tab-label{overflow:hidden;text-overflow:ellipsis}
+.recent-projects{display:grid;gap:8px}
+.recent-projects button{text-align:left;justify-content:flex-start;min-width:0}
+.recent-projects button small{display:block;margin-top:3px;font-weight:400;color:var(--muted);overflow-wrap:anywhere}
+.readme{border:1px solid var(--border);padding:16px 22px;border-radius:8px;overflow-wrap:anywhere}
+.readme .readme-filename{font-size:13px;font-weight:700;margin-top:0;color:var(--muted)}
+.readme h2,.readme h3,.readme h4{border-bottom:1px solid var(--border);padding-bottom:8px;margin:20px 0 10px}
+.readme a{color:var(--accent)}
 </style>
 <aside class="sidebar">
 <header>AI FACTORY</header>
   <nav class="navigation" aria-label="Secciones de AI Factory">
     <button type="button" data-page="projects" data-icon="folder" aria-selected="true">Proyectos</button>
-    <button type="button" data-page="tasks" data-icon="issue" aria-selected="false">Tareas</button>
-    <button type="button" data-page="runs" data-icon="play" aria-selected="false">Ejecuciones</button>
+    <button type="button" data-page="tasks" data-icon="issue" aria-selected="false" hidden>Tareas</button>
+    <button type="button" data-page="runs" data-icon="play" aria-selected="false" hidden>Ejecuciones</button>
   </nav>
   <button type="button" id="settings-menu" data-icon="settings" data-page="settings" aria-selected="false">Ajustes</button>
 </aside>
@@ -78,7 +94,8 @@ main{grid-column:2;grid-row:2;align-self:start;margin:0 auto;padding:24px}
       <label id="project-name-label" hidden>Nombre del proyecto<input id="project-name" placeholder="invoice-demo"></label>
       <div class="actions"><button id="select-folder" data-icon="check" type="button" class="primary">Seleccionar</button><button id="close-picker" data-icon="close" type="button">Cancelar</button></div>
     </div>
-    <p><button id="launch" data-icon="play" type="button" class="quiet">Ejecutar demo de Invoice</button></p>
+    <h3>Proyectos recientes</h3>
+    <div id="recent-projects" class="recent-projects"></div>
   </section>
   <section id="projects-pane" class="panel workspace" hidden>
     <h2 class="pane-title">Proyectos</h2>
@@ -86,13 +103,16 @@ main{grid-column:2;grid-row:2;align-self:start;margin:0 auto;padding:24px}
     <dl id="repo-meta" class="repo-meta" hidden></dl>
     <button id="check-release" data-icon="tag" type="button" hidden>Consultar último release</button>
     <p id="release-status" role="status"></p>
+    <nav class="settings-nav" aria-label="Secciones del proyecto">
+      <button type="button" id="show-readme" data-icon="spec" aria-current="true">README</button>
+      <button type="button" id="show-project-settings" data-icon="settings" aria-current="false">Ajustes del proyecto</button>
+    </nav>
+    <article id="project-readme" class="readme"></article>
     <form id="project" hidden>
       <h3>Ficha del proyecto</h3>
       <div class="fields">
         <label class="wide">De qué trata<textarea name="description" rows="3" maxlength="2000" placeholder="Qué problema resuelve y para quién"></textarea></label>
-        <label>Tecnologías<textarea name="stack" rows="3" maxlength="2000" placeholder="Framework, n8n, servicios…"></textarea></label>
-        <label>Base de datos<textarea name="database" rows="3" maxlength="2000" placeholder="Motor, versión y convenciones de datos"></textarea></label>
-        <label>Producto final esperado<textarea name="goal" rows="3" maxlength="2000" placeholder="Qué debería entregar el proyecto"></textarea></label>
+        <label class="wide">Contexto y alcance<textarea name="brief" rows="7" maxlength="8000" placeholder="Explica el stack, la base de datos, las integraciones y cómo debería funcionar el producto final."></textarea></label>
         <label class="wide">Comando de pruebas del proyecto (opcional)<input name="test" maxlength="2000" placeholder="python3 -m unittest"></label>
       </div>
       <div class="actions"><button class="primary">Guardar ficha</button><button type="button" data-open="tasks">Ver tareas</button></div>
@@ -253,8 +273,8 @@ function render(runs, force = false) {
   });
   const detail = byId('detail');
   detail.replaceChildren();
-  element('h2', run ? labels[run.status] : 'Prueba el flujo', detail);
-  if (!run) { element('p', 'La demo usa reglas y verificaciones locales. Creará un repositorio de prueba y te mostrará el cambio antes de confirmarlo.', detail); return; }
+  element('h2', run ? labels[run.status] : 'Detalle de ejecución', detail);
+  if (!run) { element('p', 'Envía un issue a la fábrica para ver su ejecución aquí.', detail); return; }
   if (run.task) element('p', run.task, detail);
   if (run.repo) element('p', run.repo, detail);
   if (run.models) element('p', Object.entries(run.models).map(([role, model]) => role + ' · ' + model).join(' / '), detail);
@@ -331,7 +351,6 @@ async function refresh() {
 async function mutate(path, body) {
   if (busy) return;
   busy = true;
-  byId('launch').disabled = true;
   byId('message').textContent = '';
   try {
     const origin = activeProject;
@@ -343,15 +362,12 @@ async function mutate(path, body) {
     if (origin === activeProject && (!result.repo || result.repo === activeProject?.path)) {
       selected = result.id;
       if (result.repo || !activeProject) showPage('runs');
-      else if (path === '/runs' && !body) {
-        deactivate();
-        showPage('runs');
-      }
+      
       await refresh();
     }
   }
   catch (error) { byId('message').textContent = error.message; }
-  finally { busy = false; byId('launch').disabled = false; }
+  finally { busy = false; }
 }
 const profiles = new Map();
 const reviewIcons = {'Código':'review','Seguridad defensiva':'security','UX':'ux','UI (revisión de código)':'ui'};
@@ -523,6 +539,9 @@ function showPage(page) {
   for (const name of ['hub', ...projectPages, ...settingsPages]) byId(name + '-pane').hidden = name !== page;
   byId('settings-nav').hidden = !settingsPages.includes(page) || importing;
   document.querySelectorAll('[data-page]').forEach(button => {
+    if (['tasks','runs'].includes(button.dataset.page)) {
+      button.hidden = !activeProject || !projectPages.includes(page);
+    }
     const active = button.id === 'settings-menu' ? settingsPages.includes(page) && !importing
       : button.dataset.page === page || (button.dataset.page === 'projects' && page === 'hub');
     button.setAttribute('aria-selected', active);
@@ -551,9 +570,12 @@ function renderTabs() {
   bar.replaceChildren();
   for (const tab of tabs.values()) {
     const group = element('div', '', bar, 'project-tab');
-    const button = withIcon(element('button', tab.name, group), 'folder');
+    const button = withIcon(element('button', '', group, 'tab-name'), 'folder');
+    element('span', tab.name, button, 'tab-label');
     button.title = tab.path;
-    button.setAttribute('aria-selected', tab.path === activeProject?.path && projectPages.includes(currentPage));
+    const active = tab.path === activeProject?.path && projectPages.includes(currentPage);
+    button.setAttribute('aria-selected', active);
+    group.classList.toggle('tab-active', active);
     button.onclick = () => handle(() => activate(tab));
     const close = withIcon(element('button', '', group, 'tab-close'), 'close');
     close.setAttribute('aria-label', 'Cerrar proyecto ' + tab.name);
@@ -597,9 +619,15 @@ async function activate(project) {
   activeProject = tab;
   selected = tab.selected;
   byId('issue-filter').value = tab.filter;
-  for (const key of ['description','stack','database','goal','test']) {
-    byId('project').elements[key].value = data.context[key] || '';
-  }
+  const context = data.context;
+  const legacy = [['Tecnologías','stack'], ['Base de datos','database'], ['Producto final','goal']];
+  byId('project').elements.description.value = context.description || '';
+  byId('project').elements.brief.value = context.brief ?? legacy.filter(([,key]) => context[key])
+    .map(([label,key]) => label + ': ' + context[key]).join('\n\n');
+  byId('project').elements.test.value = context.test || '';
+  renderReadme(data.readme);
+  showProjectSection(false);
+  touchRecent(tab);
   const meta = byId('repo-meta');
   meta.replaceChildren();
   for (const [label, value] of [
@@ -622,7 +650,6 @@ async function activate(project) {
   byId('new-task-form').hidden = true;
   taskList = data.tasks;
   byId('active-project').textContent = tab.name;
-  byId('project').hidden = false;
   byId('picker').hidden = true;
   renderTabs();
   resetRuns();
@@ -648,6 +675,106 @@ byId('check-release').onclick = () => handle(async () => {
   tab.release = result.tag ? 'Último release: ' + result.tag + (result.published ? ' · ' + result.published.slice(0,10) : '') : 'Sin release publicado accesible.';
   if (tab === activeProject) byId('release-status').textContent = tab.release;
 });
+const recentKey = 'ai-factory-recent-projects';
+let recentProjects = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(recentKey) || '[]');
+  if (Array.isArray(saved)) recentProjects = saved.filter(item => item && typeof item.path === 'string' && typeof item.name === 'string').slice(0, 10);
+} catch { /* A fresh browser starts without recent projects. */ }
+
+function renderRecents() {
+  const list = byId('recent-projects');
+  list.replaceChildren();
+  if (!recentProjects.length) element('p', 'Los proyectos que abras aparecerán aquí.', list);
+  for (const project of recentProjects) {
+    const button = withIcon(element('button', '', list), 'folder');
+    const label = element('span', project.name, button);
+    element('small', project.path, label);
+    button.onclick = () => handle(() => activate(project));
+  }
+}
+function touchRecent(project) {
+  recentProjects = [{name:project.name,path:project.path}, ...recentProjects.filter(item => item.path !== project.path)].slice(0,10);
+  try { localStorage.setItem(recentKey, JSON.stringify(recentProjects)); } catch { /* Keep this session's list. */ }
+  renderRecents();
+}
+function showProjectSection(settings) {
+  byId('project').hidden = !settings || !activeProject;
+  byId('project-readme').hidden = settings;
+  byId('show-readme').setAttribute('aria-current', !settings);
+  byId('show-project-settings').setAttribute('aria-current', settings);
+}
+byId('show-readme').onclick = () => showProjectSection(false);
+byId('show-project-settings').onclick = () => showProjectSection(true);
+
+function markdownInline(parent, content) {
+  const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+  let offset = 0;
+  for (const match of content.matchAll(pattern)) {
+    parent.append(content.slice(offset, match.index));
+    const value = match[0];
+    if (value.startsWith('`')) element('code', value.slice(1,-1), parent);
+    else if (value.startsWith('**')) element('strong', value.slice(2,-2), parent);
+    else {
+      const separator = value.lastIndexOf('](');
+      const link = element('a', value.slice(1,separator), parent);
+      link.href = value.slice(separator + 2,-1);
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+    offset = match.index + value.length;
+  }
+  parent.append(content.slice(offset));
+}
+
+function renderReadme(readme) {
+  const article = byId('project-readme');
+  article.replaceChildren();
+  if (!readme) {
+    element('p','Este repositorio no tiene un README en el commit actual.',article);
+    return;
+  }
+  element('p',readme.name,article,'readme-filename');
+  if (readme.content === null) {
+    element('p','El README supera el tamaño de la vista previa.',article);
+    return;
+  }
+  if (!/\.(md|markdown)$/i.test(readme.name)) {
+    element('pre',readme.content,article);
+    return;
+  }
+  let list, code, paragraph;
+  for (const line of readme.content.split(/\r?\n/)) {
+    if (/^\s*```/.test(line)) {
+      if (code) code = null;
+      else code = element('code', '', element('pre','',article));
+      list = paragraph = null;
+      continue;
+    }
+    if (code) { code.append(line + '\n'); continue; }
+    const heading = /^(#{1,6})\s+(.+)$/.exec(line);
+    const item = /^\s*(?:([-*+])|(\d+)\.)\s+(.+)$/.exec(line);
+    if (item) {
+      const tag = item[2] ? 'ol' : 'ul';
+      if (!list || list.localName !== tag) list = element(tag,'',article);
+      markdownInline(element('li','',list),item[3]);
+      paragraph = null;
+    } else {
+      list = null;
+      if (heading) {
+        markdownInline(element('h' + Math.min(6,heading[1].length + 1),'',article),heading[2]);
+        paragraph = null;
+      } else if (!line.trim()) {
+        paragraph = null;
+      } else {
+        if (paragraph) paragraph.append(' ');
+        else paragraph = element('p','',article);
+        markdownInline(paragraph,line.trim());
+      }
+    }
+  }
+}
+renderRecents();
 async function readFolder(path = '.') {
   currentFolder = await request('/folders?path=' + encodeURIComponent(path));
   byId('folder-name').textContent = currentFolder.root + (currentFolder.path === '.' ? '' : '/' + currentFolder.path);
@@ -777,7 +904,6 @@ themeButton.onclick = () => {
   theme(mode);
   try { localStorage.setItem('ai-factory-theme', mode); } catch { /* Continue without persistence. */ }
 };
-byId('launch').onclick = () => { if (activeProject) deactivate(); mutate('/runs'); };
 refresh();
 setInterval(() => { if (!busy) refresh(); }, 1000);
 </script>

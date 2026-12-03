@@ -168,3 +168,20 @@ def latest_release(repo, git, command):
         raise ValueError("No se pudo consultar el release. Comprueba el acceso de GitHub CLI.")
     release = json.loads(result.stdout)
     return {"tag": release["tag_name"], "published": release.get("published_at")}
+
+
+def readme(repo, git):
+    root = Path(repo)
+    candidates = {"readme.md": 0, "readme.markdown": 1, "readme": 2, "readme.txt": 3, "readme.rst": 4}
+    entries = []
+    for entry in git(root, "ls-tree", "HEAD").splitlines():
+        metadata_line, _, name = entry.partition("\t")
+        if metadata_line.startswith(("100644 blob ", "100755 blob ")) and name.lower() in candidates:
+            entries.append(name)
+    if not entries:
+        return None
+    name = min(entries, key=lambda item: candidates[item.lower()])
+    ref = "HEAD:" + name
+    if int(git(root, "cat-file", "-s", ref)) > 256_000:
+        return {"name": name, "content": None}
+    return {"name": name, "content": git(root, "cat-file", "blob", ref)}
